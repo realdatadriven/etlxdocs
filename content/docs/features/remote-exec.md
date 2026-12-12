@@ -382,20 +382,39 @@ No additional agents or services need to be installed on the remote machines.
 
 ---
 
-### Future: Elastic Cloud Workers
+### IaC-Backed Remote Workers
 
-Remote execution is designed to integrate naturally with Infrastructure as Code.
+ETLX can provision a remote worker from Infrastructure as Code using OpenTofu. Install OpenTofu (`tofu`) on the machine running ETLX, then define the worker and a named Terraform code block in the same item. The `host_from_iac_conf` value must match the Terraform code block name.
 
-A future ETLX release will include Terraform integration capable of automatically:
+````markdown
+## SERVER1 (IaC-backed)
+```yaml
+name: SERVER1
+host_from_iac_conf: terraform_config
+destroy_at_the_end: false
+key: $HOME/.ssh/id
+host_key: ~/.ssh/known_hosts
+working_dir: $HOME/etlx
+run:
+  - EXTRACTX
+commands:
+  - etlx --config pipeline.md --only EXTRACTX
+```
 
-1. Provision cloud virtual machines
-2. Install ETLX
-3. Upload the pipeline
-4. Execute distributed workloads
-5. Download the results
-6. Destroy the infrastructure
+```terraform terraform_config
+# Define the provider and resources here.
+output "public_ip" {
+  value = aws_instance.server.public_ip
+}
+output "ssh_user" {
+  value = "ubuntu"
+}
+```
+````
 
-This enables truly elastic ETL pipelines where compute resources exist only for the duration of the job, significantly reducing cloud costs while allowing virtually unlimited processing capacity.
+ETLX writes the Terraform code to `tf/SERVER1/main.tf`, then runs `tofu init`, `tofu plan`, and `tofu apply`. It connects to the provisioned machine using the `public_ip` and `ssh_user` outputs. The SSH port defaults to `22`.
+
+Set `destroy_at_the_end: true` to destroy the provisioned resources after the remote work completes. Otherwise, ETLX retains the Terraform state and resources for later runs.
 
 ---
 

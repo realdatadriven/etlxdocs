@@ -117,6 +117,29 @@ For each unit, ETLX:
 
 Inactive units (`active: false`) are skipped but still recorded in metadata.
 
+### Running a Custom Python Script
+
+When ETLX does not fully support a task or you need custom processing, an ELT child can run a Python script. Enable command execution in the environment where ETLX runs by setting `ETLX_ALLOW_COMMAND_EXEC=true`.
+
+Add the child item and a named Python code block to the pipeline:
+
+````markdown
+## PYEX
+```yaml
+name: PYEX
+description: Python example
+file: script.py
+cmd: python3 <fname>
+active: true
+```
+
+```python script.py
+print("Hello From Python!")
+```
+````
+
+Only enable command execution for pipelines and scripts you trust.
+
 ## ETL / ELT Steps
 
 Each execution unit may define one or more **steps**, depending on the execution model:
