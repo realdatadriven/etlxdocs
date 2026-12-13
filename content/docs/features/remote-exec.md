@@ -236,6 +236,7 @@ Each remote worker is completely independent and can execute a different subset 
 Because workers execute concurrently, ETLX automatically performs synchronization.
 
 ```mermaid
+flowchart TD
     HOST[Host]
 
     WA[Worker A]
